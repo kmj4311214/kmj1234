@@ -1,0 +1,706 @@
+
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>나의 성격 유형 알아보기</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            color: #333;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.8;
+        }
+
+        .question-container {
+            padding: 40px;
+            display: none;
+        }
+
+        .question-container.active {
+            display: block;
+        }
+
+        .question {
+            margin-bottom: 30px;
+        }
+
+        .question h3 {
+            color: #333;
+            font-size: 1.4em;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option {
+            background: #fffbf0;
+            border: 3px solid #ffd700;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option:hover {
+            background: #fff8dc;
+            border-color: #ffb347;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .option.selected {
+            background: #ffd700;
+            border-color: #ffb347;
+            color: #333;
+        }
+
+        .option-emoji {
+            font-size: 2em;
+        }
+
+        .option-text {
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #fff8dc;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #ffd700, #ffb347);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #ffd700, #ffb347);
+            color: #333;
+        }
+
+        .btn-secondary {
+            background: #ddd;
+            color: #333;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-container {
+            padding: 40px;
+            text-align: center;
+            display: none;
+        }
+
+        .result-container.active {
+            display: block;
+        }
+
+        .result-type {
+            font-size: 3em;
+            font-weight: bold;
+            color: #ffb347;
+            margin-bottom: 20px;
+        }
+
+        .result-title {
+            font-size: 2em;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .result-description {
+            font-size: 1.2em;
+            line-height: 1.6;
+            color: #666;
+            margin-bottom: 30px;
+            text-align: left;
+            background: #fffbf0;
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid #ffd700;
+        }
+
+        .result-traits {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .trait {
+            background: linear-gradient(45deg, #ffd700, #ffb347);
+            color: #333;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .trait h4 {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+
+        .restart-btn {
+            background: linear-gradient(45deg, #ffd700, #ffb347);
+            color: #333;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .question-container, .result-container {
+                padding: 20px;
+            }
+            
+            .option {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>나의 성격 유형 알아보기</h1>
+            <p>재미있는 질문에 답하고 나의 성격을 알아보세요!</p>
+        </div>
+
+        <div class="question-container active" id="question-0">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+            <div class="question">
+                <h3>친구들과 놀 때 나는...</h3>
+                <div class="options">
+                    <div class="option" data-value="E">
+                        <span class="option-emoji">🎉</span>
+                        <span class="option-text">많은 친구들과 함께 시끌벅적하게 놀고 싶어요!</span>
+                    </div>
+                    <div class="option" data-value="I">
+                        <span class="option-emoji">🤗</span>
+                        <span class="option-text">가까운 친구 몇 명과 조용히 놀고 싶어요</span>
+                    </div>
+                </div>
+            </div>
+            <div class="navigation">
+                <button class="btn btn-secondary" id="prevBtn0" disabled>이전</button>
+                <button class="btn btn-primary" id="nextBtn0" disabled>다음</button>
+            </div>
+        </div>
+
+        <div class="question-container" id="question-1">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+            <div class="question">
+                <h3>새로운 장난감을 받았을 때 나는...</h3>
+                <div class="options">
+                    <div class="option" data-value="S">
+                        <span class="option-emoji">📖</span>
+                        <span class="option-text">설명서를 꼼꼼히 읽고 차근차근 조립해요</span>
+                    </div>
+                    <div class="option" data-value="N">
+                        <span class="option-emoji">🚀</span>
+                        <span class="option-text">바로 시작해서 새로운 방법으로 만들어봐요</span>
+                    </div>
+                </div>
+            </div>
+            <div class="navigation">
+                <button class="btn btn-secondary" id="prevBtn1">이전</button>
+                <button class="btn btn-primary" id="nextBtn1" disabled>다음</button>
+            </div>
+        </div>
+
+        <div class="question-container" id="question-2">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+            <div class="question">
+                <h3>친구가 슬퍼할 때 나는...</h3>
+                <div class="options">
+                    <div class="option" data-value="T">
+                        <span class="option-emoji">🤔</span>
+                        <span class="option-text">왜 슬퍼하는지 이유를 찾아서 해결책을 제시해요</span>
+                    </div>
+                    <div class="option" data-value="F">
+                        <span class="option-emoji">🤗</span>
+                        <span class="option-text">일단 안아주고 위로해주고 싶어요</span>
+                    </div>
+                </div>
+            </div>
+            <div class="navigation">
+                <button class="btn btn-secondary" id="prevBtn2">이전</button>
+                <button class="btn btn-primary" id="nextBtn2" disabled>다음</button>
+            </div>
+        </div>
+
+        <div class="question-container" id="question-3">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+            <div class="question">
+                <h3>숙제를 할 때 나는...</h3>
+                <div class="options">
+                    <div class="option" data-value="J">
+                        <span class="option-emoji">📅</span>
+                        <span class="option-text">미리 계획을 세우고 시간에 맞춰 차근차근 해요</span>
+                    </div>
+                    <div class="option" data-value="P">
+                        <span class="option-emoji">🎨</span>
+                        <span class="option-text">즉흥적으로 하고 싶을 때 재미있게 해요</span>
+                    </div>
+                </div>
+            </div>
+            <div class="navigation">
+                <button class="btn btn-secondary" id="prevBtn3">이전</button>
+                <button class="btn btn-primary" id="nextBtn3" disabled>다음</button>
+            </div>
+        </div>
+
+        <div class="question-container" id="question-4">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+            <div class="question">
+                <h3>새로운 친구를 만날 때 나는...</h3>
+                <div class="options">
+                    <div class="option" data-value="E">
+                        <span class="option-emoji">👋</span>
+                        <span class="option-text">먼저 인사하고 대화를 시작해요</span>
+                    </div>
+                    <div class="option" data-value="I">
+                        <span class="option-emoji">😊</span>
+                        <span class="option-text">친구가 먼저 말을 걸어주길 기다려요</span>
+                    </div>
+                </div>
+            </div>
+            <div class="navigation">
+                <button class="btn btn-secondary" id="prevBtn4">이전</button>
+                <button class="btn btn-primary" id="nextBtn4" disabled>다음</button>
+            </div>
+        </div>
+
+        <div class="question-container" id="question-5">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+            <div class="question">
+                <h3>그림을 그릴 때 나는...</h3>
+                <div class="options">
+                    <div class="option" data-value="S">
+                        <span class="option-emoji">🏠</span>
+                        <span class="option-text">실제로 보이는 것처럼 정확하게 그려요</span>
+                    </div>
+                    <div class="option" data-value="N">
+                        <span class="option-emoji">🌈</span>
+                        <span class="option-text">상상 속의 멋진 세계를 그려요</span>
+                    </div>
+                </div>
+            </div>
+            <div class="navigation">
+                <button class="btn btn-secondary" id="prevBtn5">이전</button>
+                <button class="btn btn-primary" id="nextBtn5" disabled>다음</button>
+            </div>
+        </div>
+
+        <div class="question-container" id="question-6">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+            <div class="question">
+                <h3>게임에서 이길 때 나는...</h3>
+                <div class="options">
+                    <div class="option" data-value="T">
+                        <span class="option-emoji">🏆</span>
+                        <span class="option-text">어떤 전략으로 이겼는지 분석해요</span>
+                    </div>
+                    <div class="option" data-value="F">
+                        <span class="option-emoji">😊</span>
+                        <span class="option-text">친구들이 기뻐하는 모습이 좋아요</span>
+                    </div>
+                </div>
+            </div>
+            <div class="navigation">
+                <button class="btn btn-secondary" id="prevBtn6">이전</button>
+                <button class="btn btn-primary" id="nextBtn6" disabled>다음</button>
+            </div>
+        </div>
+
+        <div class="question-container" id="question-7">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+            <div class="question">
+                <h3>방을 정리할 때 나는...</h3>
+                <div class="options">
+                    <div class="option" data-value="J">
+                        <span class="option-emoji">📦</span>
+                        <span class="option-text">모든 것을 정해진 자리에 깔끔하게 정리해요</span>
+                    </div>
+                    <div class="option" data-value="P">
+                        <span class="option-emoji">🎪</span>
+                        <span class="option-text">필요할 때마다 찾아서 사용해요</span>
+                    </div>
+                </div>
+            </div>
+            <div class="navigation">
+                <button class="btn btn-secondary" id="prevBtn7">이전</button>
+                <button class="btn btn-primary" id="nextBtn7" disabled>다음</button>
+            </div>
+        </div>
+
+        <div class="result-container" id="result">
+            <div class="result-type" id="resultType"></div>
+            <div class="result-title" id="resultTitle"></div>
+            <div class="result-description" id="resultDescription"></div>
+            <div class="result-traits" id="resultTraits"></div>
+            <button class="restart-btn" onclick="restartTest()">다시 해보기</button>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestion = 0;
+        let answers = [];
+        const totalQuestions = 8;
+
+        const results = {
+            'ENFJ': {
+                title: '따뜻한 리더',
+                description: '당신은 친구들을 잘 돌보고 이끌어주는 따뜻한 성격이에요! 친구들이 힘들 때마다 도와주고, 모두가 함께 즐거운 시간을 보낼 수 있도록 노력해요. 친구들의 마음을 잘 이해하고 위로해주는 특별한 능력이 있어요.',
+                traits: ['친구들을 잘 돌봐요', '리더십이 있어요', '따뜻한 마음이에요', '모두를 배려해요']
+            },
+            'ENFP': {
+                title: '상상력이 풍부한 친구',
+                description: '당신은 새로운 아이디어가 넘치고 친구들과 함께 있을 때 가장 행복해요! 항상 긍정적이고 재미있는 이야기를 만들어내는 능력이 있어요. 친구들이 지루해하지 않도록 항상 새로운 놀이를 제안해요.',
+                traits: ['상상력이 풍부해요', '긍정적이에요', '재미있는 아이디어가 많아요', '친구들과 함께 있을 때 행복해요']
+            },
+            'ENTJ': {
+                title: '목표를 향해 나아가는 리더',
+                description: '당신은 뭔가를 계획하고 실행하는 것을 좋아해요! 친구들과 함께 놀 때도 게임의 규칙을 정하고, 모두가 재미있게 놀 수 있도록 이끌어주는 능력이 있어요. 목표를 세우고 차근차근 달성해나가는 멋진 성격이에요.',
+                traits: ['계획을 잘 세워요', '리더십이 강해요', '목표를 향해 노력해요', '친구들을 잘 이끌어요']
+            },
+            'ENTP': {
+                title: '호기심이 많은 탐험가',
+                description: '당신은 새로운 것에 대한 호기심이 많고, 친구들과 토론하는 것을 좋아해요! "왜 그럴까?"라는 질문을 자주 하고, 새로운 방법으로 문제를 해결하는 창의적인 아이예요. 친구들과 함께 새로운 놀이를 만들어내는 재주가 있어요.',
+                traits: ['호기심이 많아요', '창의적이에요', '토론을 좋아해요', '새로운 것을 시도해요']
+            },
+            'ESFJ': {
+                title: '따뜻한 돌봄이',
+                description: '당신은 친구들을 정말 잘 돌봐주는 따뜻한 마음을 가진 아이예요! 친구가 아플 때 걱정해주고, 생일이나 특별한 날을 기억해서 축하해주는 특별한 능력이 있어요. 모든 사람이 행복하도록 노력하는 착한 성격이에요.',
+                traits: ['친구들을 잘 돌봐요', '기억력이 좋아요', '따뜻한 마음이에요', '모든 사람을 배려해요']
+            },
+            'ESFP': {
+                title: '즐거운 에너지',
+                description: '당신은 주변을 밝게 만들어주는 특별한 능력이 있어요! 친구들과 함께 있을 때 가장 행복하고, 새로운 사람들과도 쉽게 친해져요. 춤추고 노래하는 것을 좋아하고, 친구들이 웃을 수 있도록 노력하는 밝은 성격이에요.',
+                traits: ['밝고 긍정적이에요', '친구들과 쉽게 친해져요', '예술적 재능이 있어요', '주변을 밝게 만들어요']
+            },
+            'ESTJ': {
+                title: '책임감이 강한 친구',
+                description: '당신은 약속을 잘 지키고, 친구들과 함께 할 일을 정리하는 것을 좋아해요! 게임의 규칙을 정확히 알고 있고, 모든 사람이 공정하게 놀 수 있도록 도와주는 능력이 있어요. 책임감이 강하고 신뢰할 수 있는 멋진 성격이에요.',
+                traits: ['책임감이 강해요', '규칙을 잘 지켜요', '정리정돈을 잘해요', '신뢰할 수 있어요']
+            },
+            'ESTP': {
+                title: '활동적인 모험가',
+                description: '당신은 뛰어놀고 새로운 경험을 하는 것을 정말 좋아해요! 친구들과 함께 야외에서 놀거나, 새로운 게임을 시도하는 것을 즐겨요. 위기 상황에서도 침착하게 대처하는 용기 있는 성격이에요.',
+                traits: ['활동적이에요', '용기가 있어요', '새로운 경험을 좋아해요', '친구들과 잘 어울려요']
+            },
+            'INFJ': {
+                title: '깊이 있는 생각가',
+                description: '당신은 친구들의 마음을 잘 이해하고, 깊이 있게 생각하는 특별한 능력이 있어요! 혼자만의 시간을 갖는 것도 좋아하지만, 친한 친구들과는 깊은 이야기를 나누는 것을 좋아해요. 친구들이 힘들 때 조용히 도와주는 따뜻한 마음을 가지고 있어요.',
+                traits: ['친구들의 마음을 잘 이해해요', '깊이 있게 생각해요', '조용히 도와주는 마음이 있어요', '특별한 아이디어가 많아요']
+            },
+            'INFP': {
+                title: '꿈이 많은 예술가',
+                description: '당신은 상상력이 풍부하고 자신만의 특별한 세계를 가지고 있어요! 그림을 그리거나 이야기를 만드는 것을 좋아하고, 친구들과 함께 있을 때도 각자의 개성을 존중해주는 따뜻한 마음을 가지고 있어요. 꿈을 향해 나아가는 용기 있는 성격이에요.',
+                traits: ['상상력이 풍부해요', '예술적 재능이 있어요', '친구들의 개성을 존중해요', '꿈을 향해 노력해요']
+            },
+            'INTJ': {
+                title: '전략적인 계획가',
+                description: '당신은 뭔가를 계획하고 목표를 세우는 것을 좋아해요! 혼자만의 시간에 깊이 있게 생각하고, 새로운 아이디어를 만들어내는 능력이 있어요. 친구들과 함께 놀 때도 게임의 전략을 생각해내는 똑똑한 성격이에요.',
+                traits: ['계획을 잘 세워요', '깊이 있게 생각해요', '새로운 아이디어가 많아요', '전략적 사고를 해요']
+            },
+            'INTP': {
+                title: '호기심 많은 발명가',
+                description: '당신은 "왜 그럴까?"라는 질문을 자주 하고, 새로운 것을 발견하는 것을 좋아해요! 혼자만의 시간에 실험하거나 관찰하는 것을 즐기고, 친구들과 함께 있을 때도 흥미로운 이야기를 나누는 똑똑한 성격이에요.',
+                traits: ['호기심이 많아요', '실험을 좋아해요', '새로운 것을 발견해요', '깊이 있게 생각해요']
+            },
+            'ISFJ': {
+                title: '따뜻한 보호자',
+                description: '당신은 친구들을 정말 잘 돌봐주는 따뜻한 마음을 가진 아이예요! 친구가 아플 때나 힘들 때 조용히 도와주고, 모든 사람이 편안하게 느낄 수 있도록 노력해요. 기억력이 좋아서 친구들의 작은 이야기도 잘 기억해주는 특별한 능력이 있어요.',
+                traits: ['친구들을 잘 돌봐요', '기억력이 좋아요', '조용히 도와주는 마음이 있어요', '모든 사람을 배려해요']
+            },
+            'ISFP': {
+                title: '예술적인 감성가',
+                description: '당신은 예술과 자연을 사랑하는 특별한 감성을 가지고 있어요! 그림을 그리거나 음악을 듣는 것을 좋아하고, 친구들과 함께 있을 때도 각자의 개성을 존중해주는 따뜻한 마음을 가지고 있어요. 조용하지만 깊이 있는 생각을 하는 멋진 성격이에요.',
+                traits: ['예술적 감성이 있어요', '자연을 사랑해요', '친구들의 개성을 존중해요', '깊이 있는 생각을 해요']
+            },
+            'ISTJ': {
+                title: '신뢰할 수 있는 친구',
+                description: '당신은 약속을 정말 잘 지키고, 친구들이 믿고 의지할 수 있는 신뢰할 수 있는 성격이에요! 게임의 규칙을 정확히 알고 있고, 모든 일을 차근차근 정리하는 것을 좋아해요. 친구들이 어려운 일이 있을 때 조용히 도와주는 따뜻한 마음을 가지고 있어요.',
+                traits: ['약속을 잘 지켜요', '신뢰할 수 있어요', '정리정돈을 잘해요', '조용히 도와주는 마음이 있어요']
+            },
+            'ISTP': {
+                title: '실용적인 문제해결사',
+                description: '당신은 뭔가를 만들거나 고치는 것을 좋아하는 실용적인 성격이에요! 친구들과 함께 놀 때도 새로운 장난감을 만드는 것을 즐기고, 문제가 생겼을 때 침착하게 해결하는 능력이 있어요. 조용하지만 친구들과 함께 있을 때는 재미있게 놀 수 있는 멋진 성격이에요.',
+                traits: ['만드는 것을 좋아해요', '문제를 잘 해결해요', '침착한 성격이에요', '실용적인 생각을 해요']
+            }
+        };
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / totalQuestions) * 100;
+            document.getElementById('progress').style.width = progress + '%';
+        }
+
+        function showQuestion(questionIndex) {
+            // 모든 질문 숨기기
+            document.querySelectorAll('.question-container').forEach(q => {
+                q.classList.remove('active');
+            });
+            
+            // 현재 질문 보이기
+            document.getElementById(`question-${questionIndex}`).classList.add('active');
+            
+            updateProgress();
+            
+            // 이전 버튼 활성화/비활성화
+            const prevBtn = document.getElementById(`prevBtn${questionIndex}`);
+            if (questionIndex === 0) {
+                prevBtn.disabled = true;
+            } else {
+                prevBtn.disabled = false;
+            }
+        }
+
+        function selectOption(option) {
+            // 같은 질문의 다른 옵션들 선택 해제
+            const questionContainer = option.closest('.question-container');
+            questionContainer.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // 선택된 옵션 표시
+            option.classList.add('selected');
+            
+            // 답변 저장
+            const questionIndex = parseInt(questionContainer.id.split('-')[1]);
+            answers[questionIndex] = option.dataset.value;
+            
+            // 다음 버튼 활성화
+            const nextBtn = document.getElementById(`nextBtn${questionIndex}`);
+            nextBtn.disabled = false;
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < totalQuestions - 1) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+                
+                // 이전 답변이 있다면 선택 표시
+                if (answers[currentQuestion]) {
+                    const questionContainer = document.getElementById(`question-${currentQuestion}`);
+                    const selectedOption = questionContainer.querySelector(`[data-value="${answers[currentQuestion]}"]`);
+                    if (selectedOption) {
+                        selectedOption.classList.add('selected');
+                    }
+                }
+            } else {
+                showResult();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+                
+                // 이전 답변이 있다면 선택 표시
+                if (answers[currentQuestion]) {
+                    const questionContainer = document.getElementById(`question-${currentQuestion}`);
+                    const selectedOption = questionContainer.querySelector(`[data-value="${answers[currentQuestion]}"]`);
+                    if (selectedOption) {
+                        selectedOption.classList.add('selected');
+                    }
+                }
+            }
+        }
+
+        function calculateResult() {
+            let E = 0, I = 0, S = 0, N = 0, T = 0, F = 0, J = 0, P = 0;
+            
+            answers.forEach(answer => {
+                switch(answer) {
+                    case 'E': E++; break;
+                    case 'I': I++; break;
+                    case 'S': S++; break;
+                    case 'N': N++; break;
+                    case 'T': T++; break;
+                    case 'F': F++; break;
+                    case 'J': J++; break;
+                    case 'P': P++; break;
+                }
+            });
+            
+            const result = (E >= I ? 'E' : 'I') + 
+                          (S >= N ? 'S' : 'N') + 
+                          (T >= F ? 'T' : 'F') + 
+                          (J >= P ? 'J' : 'P');
+            
+            return result;
+        }
+
+        function showResult() {
+            const resultType = calculateResult();
+            const result = results[resultType];
+            
+            // 결과 컨테이너 보이기
+            document.querySelectorAll('.question-container').forEach(q => {
+                q.classList.remove('active');
+            });
+            document.getElementById('result').classList.add('active');
+            
+            // 결과 표시
+            document.getElementById('resultType').textContent = resultType;
+            document.getElementById('resultTitle').textContent = result.title;
+            document.getElementById('resultDescription').textContent = result.description;
+            
+            // 특성 표시
+            const traitsContainer = document.getElementById('resultTraits');
+            traitsContainer.innerHTML = '';
+            result.traits.forEach(trait => {
+                const traitDiv = document.createElement('div');
+                traitDiv.className = 'trait';
+                traitDiv.innerHTML = `<h4>${trait}</h4>`;
+                traitsContainer.appendChild(traitDiv);
+            });
+        }
+
+        function restartTest() {
+            currentQuestion = 0;
+            answers = [];
+            showQuestion(0);
+            document.getElementById('result').classList.remove('active');
+        }
+
+        // 이벤트 리스너
+        document.addEventListener('DOMContentLoaded', function() {
+            // 옵션 클릭 이벤트
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    selectOption(this);
+                });
+            });
+            
+            // 각 질문의 다음 버튼 이벤트
+            for (let i = 0; i < totalQuestions; i++) {
+                const nextBtn = document.getElementById(`nextBtn${i}`);
+                if (nextBtn) {
+                    nextBtn.addEventListener('click', nextQuestion);
+                }
+            }
+            
+            // 각 질문의 이전 버튼 이벤트
+            for (let i = 0; i < totalQuestions; i++) {
+                const prevBtn = document.getElementById(`prevBtn${i}`);
+                if (prevBtn) {
+                    prevBtn.addEventListener('click', prevQuestion);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+```
